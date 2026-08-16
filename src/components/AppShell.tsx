@@ -102,10 +102,13 @@ function MainApp() {
   });
 
   // ── create user mutation ──────────────────────────────────────────────────
-  const newUserMutation = useMutation({
-    mutationFn: (userData: object) => createUser(token!, userData),
-    onSuccess:  () => setShowUserModal(false),
-  });
+const newUserMutation = useMutation({
+  mutationFn: (userData: object) => createUser(token!, userData),
+  onSuccess:  () => {
+    queryClient.invalidateQueries({ queryKey: ['users'] });
+    setShowUserModal(false);
+  },
+});
 
   return (
     <div className="h-screen bg-[#F3F4F6] flex font-sans text-gray-900 overflow-hidden">
