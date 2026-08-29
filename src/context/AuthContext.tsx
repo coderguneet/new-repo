@@ -15,8 +15,8 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser]   = useState<User | null>(null);
   const [token, setToken] = useState<string | null>(null);
+  const [ready, setReady] = useState(false);
 
-  // Rehydrate from localStorage on mount
   useEffect(() => {
     const storedToken = localStorage.getItem('kanban_token');
     const storedUser  = localStorage.getItem('kanban_user');
@@ -24,6 +24,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setToken(storedToken);
       setUser(JSON.parse(storedUser));
     }
+    setReady(true);
   }, []);
 
   const login = async (email: string, password: string) => {
@@ -52,6 +53,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     localStorage.removeItem('kanban_token');
     localStorage.removeItem('kanban_user');
   };
+
+  if (!ready) return null;
 
   return (
     <AuthContext.Provider value={{ user, token, login, logout }}>
